@@ -39,7 +39,7 @@ return view.extend({
         schedule.appendChild(S.field('启动即测速', run));
         var start = S.input('time', cfg.start_time || '', { 'class': 'cbi-input-text', step: '60' }); vals.start_time = start;
         schedule.appendChild(S.field('每天开始时间', start));
-        schedule.appendChild(S.el('p', { 'class': 'cbi-description' }, '留空 = 从上次运行起算；填写后以此时间为基准按间隔重复。'));
+        addDesc(schedule, '留空 = 从上次运行起算；填写后以此时间为基准按间隔重复。');
         numberSpecs.slice(0, 1).forEach(function (spec) { addNumber(schedule, spec); });
         root.appendChild(schedule);
 
@@ -55,7 +55,7 @@ return view.extend({
         ]);
         height.value = String(cfg.min_height == null ? 0 : cfg.min_height); vals.min_height = height;
         tuning.appendChild(S.field('最低分辨率', height));
-        tuning.appendChild(S.el('p', { 'class': 'cbi-description' }, '低于所选高度的频道会被剔除；未知分辨率是否保留见下方。'));
+        addDesc(tuning, '低于所选高度的频道会被剔除；未知分辨率是否保留见下方。');
         [
             [ 'keep_unknown_res', '分辨率未知时保留', '有些源测不出分辨率，关闭后会一并剔除。' ],
             [ 'skip_vod', '丢弃点播占位视频', '' ],
@@ -63,7 +63,7 @@ return view.extend({
         ].forEach(function (item) {
             var check = S.input('checkbox', ''); check.checked = !!cfg[item[0]]; vals[item[0]] = check;
             tuning.appendChild(S.field(item[1], check));
-            if (item[2]) tuning.appendChild(S.el('p', { 'class': 'cbi-description' }, item[2]));
+            if (item[2]) addDesc(tuning, item[2]);
         });
         root.appendChild(tuning);
 
@@ -83,11 +83,11 @@ return view.extend({
             S.el('option', { value: 'source' }, '只用源自带的')
         ]); logoMode.value = cfg.logo_mode || 'fill'; vals.logo_mode = logoMode;
         filter.appendChild(S.field('台标', logoMode));
-        filter.appendChild(S.el('p', { 'class': 'cbi-description' }, '同名频道共享源里自带的台标；缺的按频道名到台标库查找。测速结束时生成，结果缓存。'));
-        var logoUrls = S.el('textarea', { 'class': 'cbi-input-textarea', rows: '3', style: 'width:100%', placeholder: '一行一个，{name} 会换成频道名' });
+        addDesc(filter, '同名频道共用源里自带的台标，缺的按频道名到台标库查。下次测速后生效。');
+        var logoUrls = S.el('textarea', { 'class': 'cbi-input-textarea', rows: '3', wrap: 'off', spellcheck: 'false', style: 'width:100%;min-width:16em;max-width:36em;font-family:inherit;font-size:12px;line-height:1.6;white-space:pre;overflow-x:auto', placeholder: '一行一个，{name} 会换成频道名' });
         logoUrls.value = cfg.logo_urls || ''; vals.logo_urls = logoUrls;
         filter.appendChild(S.field('台标库地址', logoUrls));
-        filter.appendChild(S.el('p', { 'class': 'cbi-description' }, '按顺序查找，先找到的生效。默认：台标.top、fanmingming。'));
+        addDesc(filter, '一行一个，{name} 换成频道名，按顺序查找。留空用默认。');
         root.appendChild(filter);
 
         root.appendChild(S.el('div', { 'class': 'cbi-page-actions' }, [
@@ -105,11 +105,17 @@ return view.extend({
         ]));
         return root;
 
+        function addDesc(section, text) {
+            var fields = section.querySelectorAll('.cbi-value-field');
+            var target = fields.length ? fields[fields.length - 1] : section;
+            target.appendChild(S.el('div', { 'class': 'cbi-value-description' }, text));
+        }
+
         function addNumber(section, spec) {
             var input = S.input('number', cfg[spec[0]], Object.assign({ 'class': 'cbi-input-text' }, spec[2]));
             vals[spec[0]] = input;
             section.appendChild(S.field(spec[1], input));
-            if (spec[3]) section.appendChild(S.el('p', { 'class': 'cbi-description' }, spec[3]));
+            if (spec[3]) addDesc(section, spec[3]);
         }
     },
     handleSave: null,
