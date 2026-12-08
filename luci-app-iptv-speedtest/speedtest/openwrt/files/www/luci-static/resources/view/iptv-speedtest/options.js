@@ -77,6 +77,17 @@ return view.extend({
         filter.appendChild(S.field('IP 类型', ip));
         var epg = S.input('url', cfg.epg_url || '', { 'class': 'cbi-input-text', placeholder: 'XMLTV / EPG 地址' }); vals.epg_url = epg;
         filter.appendChild(S.field('EPG 节目单地址', epg));
+        var logoMode = S.el('select', { 'class': 'cbi-input-select' }, [
+            S.el('option', { value: 'fill' }, '源没有才用台标库补'),
+            S.el('option', { value: 'library' }, '全部用台标库'),
+            S.el('option', { value: 'source' }, '只用源自带的')
+        ]); logoMode.value = cfg.logo_mode || 'fill'; vals.logo_mode = logoMode;
+        filter.appendChild(S.field('台标', logoMode));
+        filter.appendChild(S.el('p', { 'class': 'cbi-description' }, '同名频道共享源里自带的台标；缺的按频道名到台标库查找。测速结束时生成，结果缓存。'));
+        var logoUrls = S.el('textarea', { 'class': 'cbi-input-textarea', rows: '3', style: 'width:100%', placeholder: '一行一个，{name} 会换成频道名' });
+        logoUrls.value = cfg.logo_urls || ''; vals.logo_urls = logoUrls;
+        filter.appendChild(S.field('台标库地址', logoUrls));
+        filter.appendChild(S.el('p', { 'class': 'cbi-description' }, '按顺序查找，先找到的生效。默认：台标.top、fanmingming。'));
         root.appendChild(filter);
 
         root.appendChild(S.el('div', { 'class': 'cbi-page-actions' }, [
@@ -86,7 +97,7 @@ return view.extend({
                 payload.start_time = vals.start_time.value;
                 payload.min_height = vals.min_height.value;
                 [ 'keep_unknown_res', 'skip_vod', 'merge_names', 'run_on_start' ].forEach(function (key) { payload[key] = vals[key].checked; });
-                payload.blacklist = vals.blacklist.value; payload.ip_version = vals.ip_version.value; payload.epg_url = vals.epg_url.value;
+                payload.blacklist = vals.blacklist.value; payload.ip_version = vals.ip_version.value; payload.epg_url = vals.epg_url.value; payload.logo_mode = vals.logo_mode.value; payload.logo_urls = vals.logo_urls.value;
                 S.call('save', JSON.stringify(payload)).then(function () { S.notice('测速选项已保存'); })
                     .catch(function (e) { S.notice('保存失败：' + e.message, true); });
             }),
